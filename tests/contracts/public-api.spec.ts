@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  PRESET_PROFILES,
+  DEFAULT_PROFILE_ID,
+  profileToCssVariables,
+  resolveLineWidth,
+  contrastRatio,
+  meetsContrast,
+  validatePatch,
+  blocksToMarkdown,
+} from '@clarity/core'
+
+import {
+  detectIntent,
+  buildPatchFromIntent,
+  generatePatch,
+  applyPatch,
+  feedbackFromDiff,
+} from '@clarity/ai-controller'
+
+import {
+  extractArticle,
+  htmlToBlocks,
+  extractMetadata,
+  cleanForExtraction,
+} from '@clarity/extractor'
+
+import {
+  WebSpeechDriver,
+  TTSQueue,
+  HighlightSync,
+  EyeRestTimer,
+} from '@clarity/audio'
+
+import {
+  createStorage,
+  ProfilesStore,
+  SiteRulesStore,
+  ReadingPositionStore,
+  HighlightsStore,
+} from '@clarity/storage'
+
+/**
+ * Contract tests intentionally check names, not deep behavior.
+ * They prevent low-level coding agents from casually renaming public APIs.
+ */
+describe('public API contract', () => {
+  it('exports stable core profile API', () => {
+    expect(DEFAULT_PROFILE_ID).toBe('day-comfort')
+    expect(PRESET_PROFILES['day-comfort']).toBeDefined()
+    expect(PRESET_PROFILES['evening-soft-dark']).toBeDefined()
+    expect(PRESET_PROFILES['middle-age-large-print']).toBeDefined()
+    expect(PRESET_PROFILES['low-fatigue-audio-assisted']).toBeDefined()
+    expect(typeof profileToCssVariables).toBe('function')
+    expect(typeof resolveLineWidth).toBe('function')
+  })
+
+  it('exports stable core guardrail API', () => {
+    expect(typeof contrastRatio).toBe('function')
+    expect(typeof meetsContrast).toBe('function')
+    expect(typeof validatePatch).toBe('function')
+  })
+
+  it('exports stable core document API', () => {
+    expect(typeof blocksToMarkdown).toBe('function')
+  })
+
+  it('exports stable ai-controller API', () => {
+    expect(typeof detectIntent).toBe('function')
+    expect(typeof buildPatchFromIntent).toBe('function')
+    expect(typeof generatePatch).toBe('function')
+    expect(typeof applyPatch).toBe('function')
+    expect(typeof feedbackFromDiff).toBe('function')
+  })
+
+  it('exports stable extractor API', () => {
+    expect(typeof extractArticle).toBe('function')
+    expect(typeof htmlToBlocks).toBe('function')
+    expect(typeof extractMetadata).toBe('function')
+    expect(typeof cleanForExtraction).toBe('function')
+  })
+
+  it('exports stable audio API', () => {
+    expect(typeof WebSpeechDriver).toBe('function')
+    expect(typeof TTSQueue).toBe('function')
+    expect(typeof HighlightSync).toBe('function')
+    expect(typeof EyeRestTimer).toBe('function')
+  })
+
+  it('exports stable storage API', () => {
+    expect(typeof createStorage).toBe('function')
+    expect(typeof ProfilesStore).toBe('function')
+    expect(typeof SiteRulesStore).toBe('function')
+    expect(typeof ReadingPositionStore).toBe('function')
+    expect(typeof HighlightsStore).toBe('function')
+  })
+})

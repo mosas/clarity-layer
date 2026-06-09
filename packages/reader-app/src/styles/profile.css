@@ -1,0 +1,75 @@
+/* Everything below references --clarity-* variables.
+   A profile change is one DOM update on :root. */
+:root {
+  --clarity-bg: #F7F3EA;
+  --clarity-text: #242424;
+  --clarity-link: #3A5F8A;
+  --clarity-quote-bg: #EFE7D8;
+  --clarity-highlight: #F8E08E;
+  --clarity-font-zh: system-ui, sans-serif;
+  --clarity-font-en: system-ui, sans-serif;
+  --clarity-font-size: 21px;
+  --clarity-font-weight: 450;
+  --clarity-line-height: 1.7;
+  --clarity-paragraph-spacing: 1.15em;
+  --clarity-letter-spacing: 0em;
+  --clarity-max-zh-chars: 34;
+  --clarity-max-en-chars: 70;
+  --clarity-text-align: left;
+  --clarity-paragraph-highlight: 1;
+  --clarity-tts-enabled: 0;
+  --clarity-tts-rate: 1;
+}
+
+body {
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+  font-family: var(--clarity-font-zh), var(--clarity-font-en);
+  font-size: var(--clarity-font-size);
+  font-weight: var(--clarity-font-weight);
+  line-height: var(--clarity-line-height);
+  letter-spacing: var(--clarity-letter-spacing);
+  text-align: var(--clarity-text-align);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+article.clarity-article {
+  max-width: calc(var(--clarity-max-zh-chars) * 1em);
+  margin: 32px auto;
+  padding: 0 16px 200px;
+}
+
+article.clarity-article :is(h1, h2, h3, h4) {
+  line-height: 1.3;
+  margin: 1.5em 0 0.6em;
+}
+article.clarity-article h1 { font-size: 1.6em; }
+article.clarity-article h2 { font-size: 1.35em; }
+article.clarity-article h3 { font-size: 1.15em; }
+article.clarity-article h4 { font-size: 1.05em; }
+
+article.clarity-article p {
+  margin: 0 0 var(--clarity-paragraph-spacing);
+}
+
+article.clarity-article a { color: var(--clarity-link); }
+
+article.clarity-article blockquote {
+  background: var(--clarity-quote-bg);
+  border-left: 4px solid var(--clarity-link);
+  padding: 0.6em 1em;
+  margin: 1em 0;
+}
+
+article.clarity-article pre {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.95em;
+}
+
+article.clarity-article .clarity-current-block {
+  background: color-mix(in srgb, var(--clarity-highlight) 30%, transparent);
+  border-radius: 6px;
+}

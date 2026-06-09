@@ -1,0 +1,29 @@
+{
+  "name": "clarity-layer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI Accessibility Browser Layer \u2014 first wedge: personalized low-fatigue reading.",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "build": "pnpm -r --filter=./packages/* build",
+    "dev:reader": "pnpm --filter @clarity/reader-app dev",
+    "dev:extension": "pnpm --filter @clarity/extension dev",
+    "dev:playground": "pnpm --filter @clarity/playground dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:extension": "tsx scripts/build-extension.ts",
+    "package:zip": "tsx scripts/package-zip.ts",
+    "gen:manifest": "tsx scripts/gen-manifest.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "vite": "^5.2.0",
+    "vitest": "^1.6.0",
+    "tsx": "^4.7.0",
+    "@types/node": "^20.12.0",
+    "jsdom": "^24.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
