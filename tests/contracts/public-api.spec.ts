@@ -43,6 +43,13 @@ import {
   SiteRulesStore,
   ReadingPositionStore,
   HighlightsStore,
+  MY_READING_PROFILE_ID,
+  MY_READING_PROFILE_NAME,
+  createProfileStorage,
+  saveMyReadingProfile,
+  loadSavedReadingProfile,
+  setActiveReadingProfile,
+  resetSavedReadingProfile,
 } from '@clarity/storage'
 
 /**
@@ -106,5 +113,12 @@ describe('public API contract', () => {
     expect(typeof SiteRulesStore).toBe('function')
     expect(typeof ReadingPositionStore).toBe('function')
     expect(typeof HighlightsStore).toBe('function')
+    expect(MY_READING_PROFILE_ID).toBe('my-reading-profile')
+    expect(MY_READING_PROFILE_NAME).toBe('我的阅读方式')
+    expect(typeof createProfileStorage).toBe('function')
+    expect(typeof saveMyReadingProfile).toBe('function')
+    expect(typeof loadSavedReadingProfile).toBe('function')
+    expect(typeof setActiveReadingProfile).toBe('function')
+    expect(typeof resetSavedReadingProfile).toBe('function')
   })
 })

@@ -144,6 +144,15 @@ export class SiteRulesStore
 export class ReadingPositionStore
 export class HighlightsStore
 
+export const MY_READING_PROFILE_ID: string
+export const MY_READING_PROFILE_NAME: string
+export interface ProfileStorage
+export function createProfileStorage(store?: ProfilesStore): ProfileStorage
+export function saveMyReadingProfile(profile: ReadingProfile): Promise<ReadingProfile>
+export function loadSavedReadingProfile(): Promise<ReadingProfile | null>
+export function setActiveReadingProfile(id: string): Promise<void>
+export function resetSavedReadingProfile(presetId?: string): Promise<void>
+
 export interface SiteRule
 export interface ReadingPosition
 export interface Highlight

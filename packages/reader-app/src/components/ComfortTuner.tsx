@@ -5,6 +5,7 @@ import {
   type ComfortControlName,
 } from '@clarity/core'
 import { useProfileStore } from '../state/profile.store'
+import '../state/reading-position.store'
 import '../styles/comfort-tuner.css'
 
 const CONTROLS: {
@@ -36,8 +37,10 @@ export function ComfortTuner() {
   const previewComfort = useProfileStore(s => s.previewComfort)
   const undoComfort = useProfileStore(s => s.undoComfort)
   const resetComfort = useProfileStore(s => s.resetComfort)
+  const saveReadingProfile = useProfileStore(s => s.saveReadingProfile)
   const [open, setOpen] = useState(false)
   const [announcement, setAnnouncement] = useState('')
+  const [saveStatus, setSaveStatus] = useState('')
   const titleRef = useRef<HTMLHeadingElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
   const announceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -57,6 +60,7 @@ export function ComfortTuner() {
   }
 
   function commit(control: ComfortControlName, value: number) {
+    setSaveStatus('')
     announce(previewComfort(control, value))
   }
 
@@ -146,7 +150,24 @@ export function ComfortTuner() {
             <button
               type="button"
               className="clarity-tuner-action"
-              onClick={() => announce(resetComfort())}
+              onClick={() => {
+                void saveReadingProfile().then(text => {
+                  setSaveStatus(text)
+                  announce(text)
+                }).catch(() => {
+                  setSaveStatus('')
+                })
+              }}
+            >
+              保存为我的阅读方式
+            </button>
+            <button
+              type="button"
+              className="clarity-tuner-action"
+              onClick={() => {
+                setSaveStatus('')
+                announce(resetComfort())
+              }}
             >
               恢复默认
             </button>
@@ -154,6 +175,7 @@ export function ComfortTuner() {
               完成
             </button>
           </div>
+          {saveStatus && <p className="clarity-tuner-current">{saveStatus}</p>}
           <div className="clarity-tuner-live" aria-live="polite">{announcement}</div>
         </section>
       )}

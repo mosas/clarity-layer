@@ -10,6 +10,7 @@ import {
   validatePatch,
 } from '@clarity/core'
 import { applyPatch } from '@clarity/ai-controller'
+import { createProfileStorage, ProfilesStore } from '@clarity/storage'
 
 let styleEl: HTMLStyleElement | null = null
 function injectProfileCss(profile: ReadingProfile) {
@@ -23,8 +24,31 @@ function injectProfileCss(profile: ReadingProfile) {
   styleEl.textContent = profileToCssVariables(profile)
 }
 
+let writes: Promise<void> = Promise.resolve()
+let hydrationToken = 0
+let profileHydrated = false
+
+function track(work: Promise<unknown>) {
+  writes = writes.then(() => work).then(() => undefined, () => undefined)
+}
+
+const profiles = new ProfilesStore()
+const storage = createProfileStorage(profiles)
+
+/** Day comfort is the boot default, and a missing active key looks the same. */
+async function profileToRestore(): Promise<ReadingProfile | null> {
+  const active = await profiles.getActive()
+  if (active.id === DEFAULT_PROFILE_ID) return null
+  return active
+}
+
+export function waitForProfileWrites(): Promise<void> {
+  return writes
+}
+
 interface ProfileState {
   profile: ReadingProfile
+  originId: string
   undo: ReadingProfile[]
   undoControl: ComfortControlName | null
   setProfile: (p: ReadingProfile) => void
@@ -32,15 +56,43 @@ interface ProfileState {
   previewComfort: (control: ComfortControlName, value: number) => string
   undoComfort: () => string | null
   resetComfort: () => string
+  saveReadingProfile: () => Promise<string>
+  rehydrateReadingProfile: () => Promise<ReadingProfile | null>
+}
+
+function remember(profile: ReadingProfile) {
+  const originId = profile.builtIn ? profile.id : useProfileStore.getState().originId
+  injectProfileCss(profile)
+  useProfileStore.setState({
+    profile,
+    originId,
+    undo: [],
+    undoControl: null,
+  })
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: PRESET_PROFILES['day-comfort']!,
+  originId: DEFAULT_PROFILE_ID,
   undo: [],
   undoControl: null,
   setProfile: (profile) => {
-    injectProfileCss(profile)
-    set({ profile, undo: [], undoControl: null })
+    const automaticDefault = profile.builtIn && profile.id === DEFAULT_PROFILE_ID
+    if (!profileHydrated && automaticDefault) {
+      const token = ++hydrationToken
+      remember(profile)
+      const work = profileToRestore().then(saved => {
+        if (token !== hydrationToken) return
+        profileHydrated = true
+        if (saved) remember(saved)
+      })
+      track(work)
+      return
+    }
+    hydrationToken += 1
+    profileHydrated = true
+    remember(profile)
+    track(storage.setActiveReadingProfile(profile.id))
   },
   applyAdjustedPatch: (patch) => {
     const next = applyPatch(get().profile, patch)
@@ -71,16 +123,36 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   },
   resetComfort: () => {
     const current = get().profile
-    const baseline = PRESET_PROFILES[current.id] ?? PRESET_PROFILES[DEFAULT_PROFILE_ID]!
+    const baseline = PRESET_PROFILES[current.id]
+      ?? PRESET_PROFILES[get().originId]
+      ?? PRESET_PROFILES[DEFAULT_PROFILE_ID]!
     if (current !== baseline) {
       set({
         profile: baseline,
+        originId: baseline.id,
         undo: [...get().undo, current],
         undoControl: null,
       })
       injectProfileCss(baseline)
     }
+    track(storage.resetSavedReadingProfile(baseline.id))
     return '已恢复默认。'
+  },
+  saveReadingProfile: () => {
+    const work = (async () => {
+      const saved = await storage.saveMyReadingProfile(get().profile)
+      set({ profile: saved })
+      injectProfileCss(saved)
+      return '已保存'
+    })()
+    track(work)
+    return work
+  },
+  rehydrateReadingProfile: async () => {
+    const saved = await profileToRestore()
+    profileHydrated = true
+    if (saved) remember(saved)
+    return saved
   },
 }))
 
