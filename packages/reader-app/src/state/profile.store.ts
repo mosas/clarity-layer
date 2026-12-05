@@ -10,7 +10,11 @@ import {
   validatePatch,
 } from '@clarity/core'
 import { applyPatch } from '@clarity/ai-controller'
-import { createProfileStorage, ProfilesStore } from '@clarity/storage'
+import {
+  createProfileStorage,
+  MY_READING_PROFILE_ID,
+  ProfilesStore,
+} from '@clarity/storage'
 
 let styleEl: HTMLStyleElement | null = null
 function injectProfileCss(profile: ReadingProfile) {
@@ -35,6 +39,17 @@ function track(work: Promise<unknown>) {
 const profiles = new ProfilesStore()
 const storage = createProfileStorage(profiles)
 
+function cloneProfile(profile: ReadingProfile): ReadingProfile {
+  return JSON.parse(JSON.stringify(profile)) as ReadingProfile
+}
+
+/** Saved custom style from local storage, whether or not it is active. */
+async function readStoredCustomProfile(): Promise<ReadingProfile | null> {
+  const all = await profiles.list()
+  const custom = all.find(p => p.id === MY_READING_PROFILE_ID && !p.builtIn)
+  return custom ? cloneProfile(custom) : null
+}
+
 /** Day comfort is the boot default, and a missing active key looks the same. */
 async function profileToRestore(): Promise<ReadingProfile | null> {
   const active = await profiles.getActive()
@@ -49,6 +64,8 @@ export function waitForProfileWrites(): Promise<void> {
 interface ProfileState {
   profile: ReadingProfile
   originId: string
+  /** Last saved 「我的阅读方式」, or null when none is stored. */
+  savedCustomProfile: ReadingProfile | null
   undo: ReadingProfile[]
   undoControl: ComfortControlName | null
   setProfile: (p: ReadingProfile) => void
@@ -58,6 +75,7 @@ interface ProfileState {
   resetComfort: () => string
   saveReadingProfile: () => Promise<string>
   rehydrateReadingProfile: () => Promise<ReadingProfile | null>
+  refreshSavedCustomProfile: () => Promise<ReadingProfile | null>
 }
 
 function remember(profile: ReadingProfile) {
@@ -74,6 +92,7 @@ function remember(profile: ReadingProfile) {
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: PRESET_PROFILES['day-comfort']!,
   originId: DEFAULT_PROFILE_ID,
+  savedCustomProfile: null,
   undo: [],
   undoControl: null,
   setProfile: (profile) => {
@@ -81,9 +100,10 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     if (!profileHydrated && automaticDefault) {
       const token = ++hydrationToken
       remember(profile)
-      const work = profileToRestore().then(saved => {
+      const work = Promise.all([profileToRestore(), readStoredCustomProfile()]).then(([saved, custom]) => {
         if (token !== hydrationToken) return
         profileHydrated = true
+        set({ savedCustomProfile: custom })
         if (saved) remember(saved)
       })
       track(work)
@@ -132,8 +152,11 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         originId: baseline.id,
         undo: [...get().undo, current],
         undoControl: null,
+        savedCustomProfile: null,
       })
       injectProfileCss(baseline)
+    } else {
+      set({ savedCustomProfile: null })
     }
     track(storage.resetSavedReadingProfile(baseline.id))
     return '已恢复默认。'
@@ -141,7 +164,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   saveReadingProfile: () => {
     const work = (async () => {
       const saved = await storage.saveMyReadingProfile(get().profile)
-      set({ profile: saved })
+      set({ profile: saved, savedCustomProfile: cloneProfile(saved) })
       injectProfileCss(saved)
       return '已保存'
     })()
@@ -149,10 +172,19 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     return work
   },
   rehydrateReadingProfile: async () => {
-    const saved = await profileToRestore()
+    const [saved, custom] = await Promise.all([
+      profileToRestore(),
+      readStoredCustomProfile(),
+    ])
     profileHydrated = true
+    set({ savedCustomProfile: custom })
     if (saved) remember(saved)
     return saved
+  },
+  refreshSavedCustomProfile: async () => {
+    const custom = await readStoredCustomProfile()
+    set({ savedCustomProfile: custom })
+    return custom
   },
 }))
 

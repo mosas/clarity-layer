@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { PRESET_PROFILES, type ReadingDocument } from '@clarity/core'
+import { MY_READING_PROFILE_NAME } from '@clarity/storage'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ProfileSwitcher } from '../../packages/reader-app/src/components/ProfileSwitcher'
 import { ReaderView } from '../../packages/reader-app/src/components/ReaderView'
 import { useDocumentStore } from '../../packages/reader-app/src/state/document.store'
-import { useProfileStore } from '../../packages/reader-app/src/state/profile.store'
+import { useProfileStore, waitForProfileWrites } from '../../packages/reader-app/src/state/profile.store'
 
 const sample: ReadingDocument = {
   meta: { title: 'Profile switch', language: 'en', sourceUrl: 'about:test' },
@@ -26,14 +27,24 @@ describe('ProfileSwitcher', () => {
   let root: Root | null = null
   let container: HTMLDivElement | null = null
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => {
       root?.unmount()
     })
     container?.remove()
     root = null
     container = null
-    useProfileStore.getState().setProfile(PRESET_PROFILES['day-comfort']!)
+    await waitForProfileWrites()
+    await act(async () => {
+      useProfileStore.getState().setProfile(PRESET_PROFILES['evening-soft-dark']!)
+      await waitForProfileWrites()
+      useProfileStore.getState().resetComfort()
+      useProfileStore.getState().setProfile(PRESET_PROFILES['day-comfort']!)
+      await waitForProfileWrites()
+    })
+    window.localStorage.removeItem('clarity:profiles')
+    window.localStorage.removeItem('clarity:profile.active')
+    useProfileStore.setState({ savedCustomProfile: null })
     useDocumentStore.setState({ doc: null, currentBlockId: null })
   })
 
@@ -97,6 +108,57 @@ describe('ProfileSwitcher', () => {
     expect(useProfileStore.getState().profile.id).toBe('day-comfort')
     expect(profileCss()).toContain('--clarity-bg: #F7F3EA')
     expect(profileCss()).toContain('--clarity-text: #242424')
+  })
+
+  it('lists 我的阅读方式 after save and restores it when switching back', async () => {
+    useDocumentStore.getState().setDoc(sample)
+    const day = PRESET_PROFILES['day-comfort']!
+    await act(async () => {
+      useProfileStore.getState().setProfile({
+        ...day,
+        typography: { ...day.typography, fontSize: 28 },
+      })
+      await waitForProfileWrites()
+    })
+
+    const view = render()
+    expect(view.textContent).not.toContain(MY_READING_PROFILE_NAME)
+
+    await act(async () => {
+      await useProfileStore.getState().saveReadingProfile()
+      await waitForProfileWrites()
+    })
+
+    const labels = [...view.querySelectorAll('.clarity-profile-switcher button')].map(b => b.textContent)
+    expect(labels).toEqual([
+      expect.stringContaining('Day Comfort'),
+      expect.stringContaining('Evening Soft Dark'),
+      expect.stringContaining('Middle-Age Large Print'),
+      expect.stringContaining('Low Fatigue Audio-Assisted'),
+      expect.stringContaining(MY_READING_PROFILE_NAME),
+    ])
+    expect(buttonNamed(view, MY_READING_PROFILE_NAME).textContent).toContain('当前使用中')
+    expect(buttonNamed(view, MY_READING_PROFILE_NAME).getAttribute('aria-pressed')).toBe('true')
+    expect(buttonNamed(view, 'Day Comfort').textContent).not.toContain('当前使用中')
+    expect(useProfileStore.getState().profile.id).toBe('my-reading-profile')
+    expect(profileCss()).toContain('--clarity-font-size: 28px')
+
+    act(() => {
+      buttonNamed(view, 'Evening Soft Dark').click()
+    })
+    expect(useProfileStore.getState().profile.id).toBe('evening-soft-dark')
+    expect(buttonNamed(view, 'Evening Soft Dark').textContent).toContain('当前使用中')
+    expect(buttonNamed(view, MY_READING_PROFILE_NAME).textContent).not.toContain('当前使用中')
+    expect(buttonNamed(view, MY_READING_PROFILE_NAME).getAttribute('aria-pressed')).toBe('false')
+    expect(profileCss()).toContain('--clarity-bg: #121417')
+
+    act(() => {
+      buttonNamed(view, MY_READING_PROFILE_NAME).click()
+    })
+    expect(useProfileStore.getState().profile.id).toBe('my-reading-profile')
+    expect(useProfileStore.getState().profile.typography.fontSize).toBe(28)
+    expect(buttonNamed(view, MY_READING_PROFILE_NAME).textContent).toContain('当前使用中')
+    expect(profileCss()).toContain('--clarity-font-size: 28px')
   })
 
   it('keeps a visible focus style on profile options', () => {
