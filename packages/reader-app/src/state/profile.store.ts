@@ -31,6 +31,8 @@ function injectProfileCss(profile: ReadingProfile) {
 let writes: Promise<void> = Promise.resolve()
 let hydrationToken = 0
 let profileHydrated = false
+/** Bumped when save/reset commits a custom-style snapshot, so a stale refresh cannot overwrite it. */
+let savedCustomGeneration = 0
 
 function track(work: Promise<unknown>) {
   writes = writes.then(() => work).then(() => undefined, () => undefined)
@@ -99,11 +101,14 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     const automaticDefault = profile.builtIn && profile.id === DEFAULT_PROFILE_ID
     if (!profileHydrated && automaticDefault) {
       const token = ++hydrationToken
+      const generation = savedCustomGeneration
       remember(profile)
       const work = Promise.all([profileToRestore(), readStoredCustomProfile()]).then(([saved, custom]) => {
         if (token !== hydrationToken) return
         profileHydrated = true
-        set({ savedCustomProfile: custom })
+        if (generation === savedCustomGeneration) {
+          set({ savedCustomProfile: custom })
+        }
         if (saved) remember(saved)
       })
       track(work)
@@ -146,6 +151,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     const baseline = PRESET_PROFILES[current.id]
       ?? PRESET_PROFILES[get().originId]
       ?? PRESET_PROFILES[DEFAULT_PROFILE_ID]!
+    savedCustomGeneration += 1
     if (current !== baseline) {
       set({
         profile: baseline,
@@ -164,6 +170,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   saveReadingProfile: () => {
     const work = (async () => {
       const saved = await storage.saveMyReadingProfile(get().profile)
+      savedCustomGeneration += 1
       set({ profile: saved, savedCustomProfile: cloneProfile(saved) })
       injectProfileCss(saved)
       return '已保存'
@@ -172,19 +179,30 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     return work
   },
   rehydrateReadingProfile: async () => {
+    const generation = savedCustomGeneration
     const [saved, custom] = await Promise.all([
       profileToRestore(),
       readStoredCustomProfile(),
     ])
     profileHydrated = true
-    set({ savedCustomProfile: custom })
+    if (generation === savedCustomGeneration) {
+      set({ savedCustomProfile: custom })
+    }
     if (saved) remember(saved)
     return saved
   },
-  refreshSavedCustomProfile: async () => {
-    const custom = await readStoredCustomProfile()
-    set({ savedCustomProfile: custom })
-    return custom
+  refreshSavedCustomProfile: () => {
+    const generation = savedCustomGeneration
+    const work = (async () => {
+      const custom = await readStoredCustomProfile()
+      if (generation !== savedCustomGeneration) {
+        return get().savedCustomProfile
+      }
+      set({ savedCustomProfile: custom })
+      return custom
+    })()
+    track(work)
+    return work
   },
 }))
 
