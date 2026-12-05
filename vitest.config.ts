@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { fileURLToPath } from 'url'
 
 export default defineConfig({
   test: {
@@ -8,11 +9,11 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@clarity/core': new URL('./packages/core/src', import.meta.url).pathname,
-      '@clarity/extractor': new URL('./packages/extractor/src', import.meta.url).pathname,
-      '@clarity/ai-controller': new URL('./packages/ai-controller/src', import.meta.url).pathname,
-      '@clarity/audio': new URL('./packages/audio/src', import.meta.url).pathname,
-      '@clarity/storage': new URL('./packages/storage/src', import.meta.url).pathname,
+      '@clarity/core': fileURLToPath(new URL('./packages/core/src', import.meta.url)),
+      '@clarity/extractor': fileURLToPath(new URL('./packages/extractor/src', import.meta.url)),
+      '@clarity/ai-controller': fileURLToPath(new URL('./packages/ai-controller/src', import.meta.url)),
+      '@clarity/audio': fileURLToPath(new URL('./packages/audio/src', import.meta.url)),
+      '@clarity/storage': fileURLToPath(new URL('./packages/storage/src', import.meta.url)),
     },
   },
 })

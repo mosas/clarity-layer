@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PRESET_PROFILES,
   DEFAULT_PROFILE_ID,
+  getPreset,
   profileToCssVariables,
   resolveLineWidth,
   contrastRatio,
@@ -52,6 +53,8 @@ describe('public API contract', () => {
     expect(PRESET_PROFILES['evening-soft-dark']).toBeDefined()
     expect(PRESET_PROFILES['middle-age-large-print']).toBeDefined()
     expect(PRESET_PROFILES['low-fatigue-audio-assisted']).toBeDefined()
+    expect(getPreset('day-comfort').id).toBe('day-comfort')
+    expect(getPreset('missing-preset').id).toBe(DEFAULT_PROFILE_ID)
     expect(typeof profileToCssVariables).toBe('function')
     expect(typeof resolveLineWidth).toBe('function')
   })
