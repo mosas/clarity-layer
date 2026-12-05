@@ -26,7 +26,7 @@ Inside the reader:
 - The article is one calm column: title, paragraphs, quotes, lists, images, code, tables, and an outline. Chinese and English each get a line length that fits the script.
 - Four built-in reading styles cover daytime, evening, large print, and listening.
 - A comfort tuner changes the page while you look at it.
-- You can save the result on this device as your own reading style. The saved name in the interface is **我的阅读方式**.
+- You can save the result on this device as your own reading style. The saved name in the interface is **我的阅读方式**. It then appears in the style list, and you can switch to a built-in style and back without losing that saved snapshot.
 - Coming back to the same article returns you to the block you were reading.
 - Styles with listening show speak, pause, and next-paragraph controls. Speech uses the browser’s own voice. The paragraph being read stays marked, so looking and listening stay on one article.
 
@@ -52,7 +52,7 @@ The tuner sits on the article. Open **舒适调节**. Four controls update the p
 | 背景感觉 | Background softness. A dark style stays on a dark ramp. |
 | 每行长度 | How long each line is |
 
-**撤回刚才的调整** undoes the last change. **恢复默认** returns to the built-in style you started from. **保存为我的阅读方式** keeps an independent copy locally. The selected style shows **当前使用中**.
+**撤回刚才的调整** undoes the last change. **恢复默认** returns to the built-in style you started from and removes **我的阅读方式** from the list. **保存为我的阅读方式** keeps an independent copy locally and selects it. The selected style shows **当前使用中**.
 
 Nothing in this loop is sent off the device. Profiles and the reading place live in local storage under the `clarity` namespace.
 
@@ -68,7 +68,7 @@ Choose **Middle-Age Large Print** or **Low Fatigue Audio-Assisted**. A control a
 
 The voice is the browser [Web Speech API](https://developer.mozilla.org/docs/Web/API/Web_Speech_API). The text stays on your machine. Clarity Layer does not upload the article to a cloud voice. As each paragraph is spoken, that block is highlighted, so you can look away and find the same place again.
 
-The reader also asks you to rest your eyes on a timer from the reading style (about 11 to 18 minutes). The reminder counts down 20 seconds. You can dismiss it and keep reading. If speech is already playing, it can continue while you look away.
+**Low Fatigue Audio-Assisted** also asks you to rest your eyes after about 11 minutes. The reminder counts down 20 seconds. You can dismiss it and keep reading. If speech is already playing, it can continue while you look away. The other styles leave this reminder off.
 
 ## Try the reader
 
