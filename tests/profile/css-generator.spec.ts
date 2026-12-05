@@ -79,6 +79,37 @@ describe('profileToCssVariables', () => {
     expect(day.get('--clarity-reduce-motion')).toBe('0')
   })
 
+
+  it('makes middle-age large print clearly stronger than day comfort', () => {
+    const day = declarations(profileToCssVariables(PRESET_PROFILES['day-comfort']!))
+    const large = declarations(profileToCssVariables(PRESET_PROFILES['middle-age-large-print']!))
+
+    expect(large.get('--clarity-font-size')).toBe('28px')
+    expect(large.get('--clarity-font-weight')).toBe('600')
+    expect(Number(large.get('--clarity-line-height'))).toBe(2)
+    expect(large.get('--clarity-paragraph-spacing')).toBe('1.5em')
+    expect(large.get('--clarity-max-zh-chars')).toBe('26')
+    expect(large.get('--clarity-max-en-chars')).toBe('52')
+    expect(large.get('--clarity-bg')).toBe('#F4E3C1')
+    expect(large.get('--clarity-text')).toBe('#1F2328')
+    expect(large.get('--clarity-quote-bg')).toBe('#E8D2A0')
+    expect(large.get('--clarity-paragraph-highlight')).toBe('1')
+    expect(large.get('--clarity-large-controls')).toBe('1')
+
+    expect(Number.parseInt(large.get('--clarity-font-size')!, 10))
+      .toBeGreaterThan(Number.parseInt(day.get('--clarity-font-size')!, 10))
+    expect(Number(large.get('--clarity-font-weight')))
+      .toBeGreaterThan(Number(day.get('--clarity-font-weight')))
+    expect(Number(large.get('--clarity-line-height')))
+      .toBeGreaterThan(Number(day.get('--clarity-line-height')))
+    expect(Number(large.get('--clarity-max-zh-chars')))
+      .toBeLessThan(Number(day.get('--clarity-max-zh-chars')))
+    expect(Number(large.get('--clarity-max-en-chars')))
+      .toBeLessThan(Number(day.get('--clarity-max-en-chars')))
+    expect(large.get('--clarity-bg')).not.toBe(day.get('--clarity-bg'))
+    expect(day.get('--clarity-large-controls')).toBe('0')
+  })
+
   it('scopes variables to the requested selector', () => {
     const css = profileToCssVariables(PRESET_PROFILES['day-comfort']!, '.clarity-reader')
     expect(css.startsWith('.clarity-reader {')).toBe(true)
