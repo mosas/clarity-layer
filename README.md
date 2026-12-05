@@ -19,7 +19,7 @@ Clarity Layer changes how a page is presented. Diagnosis and treatment of a visi
 
 ## What you can do
 
-The product is a [Manifest V3](https://developer.chrome.com/docs/extensions/mv3/intro/) extension for Chromium browsers (Chrome and Edge). It is meant to open the article you are reading in its own reader, and to leave the original site untouched.
+The product is a [Manifest V3](https://developer.chrome.com/docs/extensions/mv3/intro/) extension for Chromium browsers (Chrome and Edge). It opens the article you are reading in its own reader, and leaves the original site untouched.
 
 Inside the reader:
 
@@ -100,7 +100,9 @@ In Chrome or Edge:
 
 The extension name is **Clarity Layer**. It asks for `activeTab`, `scripting`, `storage`, and `contextMenus`. Access to every site is optional and stays off until you grant it.
 
-In this 0.1.0 tree, use the playground for the full read-and-listen loop. The extension shell (popup, options page, and background worker) builds and can be loaded unpacked. The step that takes the page you are on, extracts the article, and opens it in the reader tab is still being connected, and toolbar icons are not in the repository yet.
+On an ordinary article page, open the toolbar icon and choose **打开阅读器**. You can also right-click the page and choose **在 Clarity 阅读器中打开**, or press Alt+R. The article opens in a new tab. The original page stays as it is. Browser pages (`chrome://`, `edge://`), extension pages, the Chrome or Edge Web Store, and PDF addresses show a Chinese error instead of an empty reader.
+
+The article is kept in `chrome.storage.session` only long enough to open that tab, then removed. Refreshing the reader tab asks you to open the article again from the original page. The playground remains the place to try a sample article without loading the extension.
 
 ## For developers
 
@@ -153,7 +155,7 @@ Details and the permission story are in [`docs/07-privacy.md`](docs/07-privacy.m
 
 This release is the local reader: a clean article, switchable styles, a live comfort tuner, a saved reading style, resume, and on-device listening on the two audio styles.
 
-Next the project deepens the midlife fatigue experience: clearer type, speaking the current paragraph when you ask, and eye rest as a first-class control. After that come separate styles for particular visual needs — high contrast and low vision, zoom and reflow, color vision, glare, and a narrow focus — each one added only after people who live with that need have tried it. Publishing to the Chrome Web Store follows a reliable handoff from a live tab into the reader.
+Next the project deepens the midlife fatigue experience: clearer type, speaking the current paragraph when you ask, and eye rest as a first-class control. After that come separate styles for particular visual needs — high contrast and low vision, zoom and reflow, color vision, glare, and a narrow focus — each one added only after people who live with that need have tried it. A Chrome Web Store listing is still ahead; today you load the unpacked extension.
 
 ## Contributing
 
