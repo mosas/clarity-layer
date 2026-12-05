@@ -174,3 +174,43 @@ article.clarity-article .clarity-current-block {
   border-radius: 6px;
 }
 
+.clarity-profile-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+}
+
+.clarity-profile-option {
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 35%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.clarity-profile-option:focus-visible {
+  outline: 2px solid var(--clarity-text);
+  outline-offset: 2px;
+}
+
+.clarity-profile-option.is-selected {
+  border-width: 2px;
+}
+
+.clarity-profile-name,
+.clarity-profile-state {
+  display: block;
+}
+
+.clarity-profile-state {
+  font-size: 0.85em;
+}
+

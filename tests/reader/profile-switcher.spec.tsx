@@ -1,0 +1,110 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { PRESET_PROFILES, type ReadingDocument } from '@clarity/core'
+import { afterEach, describe, expect, it } from 'vitest'
+import { ProfileSwitcher } from '../../packages/reader-app/src/components/ProfileSwitcher'
+import { ReaderView } from '../../packages/reader-app/src/components/ReaderView'
+import { useDocumentStore } from '../../packages/reader-app/src/state/document.store'
+import { useProfileStore } from '../../packages/reader-app/src/state/profile.store'
+
+const sample: ReadingDocument = {
+  meta: { title: 'Profile switch', language: 'en', sourceUrl: 'about:test' },
+  blocks: [
+    { type: 'paragraph', id: 'p1', children: [{ type: 'text', text: 'The column follows the profile.' }] },
+  ],
+}
+
+function profileCss(): string {
+  return document.head.querySelector('style[data-clarity="profile"]')?.textContent ?? ''
+}
+
+describe('ProfileSwitcher', () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  let root: Root | null = null
+  let container: HTMLDivElement | null = null
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount()
+    })
+    container?.remove()
+    root = null
+    container = null
+    useProfileStore.getState().setProfile(PRESET_PROFILES['day-comfort']!)
+    useDocumentStore.setState({ doc: null, currentBlockId: null })
+  })
+
+  function render() {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    act(() => {
+      root = createRoot(container!)
+      root.render(
+        <>
+          <ProfileSwitcher />
+          <ReaderView />
+        </>,
+      )
+    })
+    return container
+  }
+
+  function buttonNamed(view: HTMLElement, name: string): HTMLButtonElement {
+    const button = [...view.querySelectorAll('button')].find(el => el.textContent?.includes(name))
+    if (!button) throw new Error(`missing profile button: ${name}`)
+    return button as HTMLButtonElement
+  }
+
+  it('applies the active built-in profile to :root and marks it with text', () => {
+    useDocumentStore.getState().setDoc(sample)
+    const view = render()
+
+    const buttons = [...view.querySelectorAll('.clarity-profile-switcher button')]
+    expect(buttons.map(button => button.textContent)).toEqual([
+      expect.stringContaining('Day Comfort'),
+      expect.stringContaining('Evening Soft Dark'),
+      expect.stringContaining('Middle-Age Large Print'),
+      expect.stringContaining('Low Fatigue Audio-Assisted'),
+    ])
+    for (const button of buttons) {
+      expect(button.tabIndex).not.toBe(-1)
+    }
+
+    expect(buttonNamed(view, 'Day Comfort').textContent).toContain('当前使用中')
+    expect(buttonNamed(view, 'Evening Soft Dark').textContent).not.toContain('当前使用中')
+    expect(profileCss().startsWith(':root {')).toBe(true)
+    expect(profileCss()).toContain('--clarity-bg: #F7F3EA')
+    expect(profileCss()).toContain('--clarity-text: #242424')
+
+    act(() => {
+      buttonNamed(view, 'Evening Soft Dark').click()
+    })
+
+    expect(useProfileStore.getState().profile.id).toBe('evening-soft-dark')
+    expect(buttonNamed(view, 'Evening Soft Dark').textContent).toContain('当前使用中')
+    expect(buttonNamed(view, 'Day Comfort').textContent).not.toContain('当前使用中')
+    expect(profileCss()).toContain('--clarity-bg: #121417')
+    expect(profileCss()).toContain('--clarity-text: #E6E0D6')
+    expect(view.querySelector('[data-block-id="p1"]')?.getAttribute('style')).toBeNull()
+
+    act(() => {
+      buttonNamed(view, 'Day Comfort').click()
+    })
+
+    expect(useProfileStore.getState().profile.id).toBe('day-comfort')
+    expect(profileCss()).toContain('--clarity-bg: #F7F3EA')
+    expect(profileCss()).toContain('--clarity-text: #242424')
+  })
+
+  it('keeps a visible focus style on profile options', () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../../packages/reader-app/src/styles/profile.css'),
+      'utf8',
+    )
+    expect(css).toContain('.clarity-profile-option:focus-visible')
+    expect(css).toContain('outline: 2px solid var(--clarity-text)')
+  })
+})

@@ -10,11 +10,12 @@ import { applyPatch } from '@clarity/ai-controller'
 let styleEl: HTMLStyleElement | null = null
 function injectProfileCss(profile: ReadingProfile) {
   if (typeof document === 'undefined') return
-  if (!styleEl) {
+  if (!styleEl || !styleEl.isConnected) {
     styleEl = document.createElement('style')
     styleEl.dataset.clarity = 'profile'
     document.head.appendChild(styleEl)
   }
+  // One update on :root. Blocks keep using the variables; they are not restyled.
   styleEl.textContent = profileToCssVariables(profile)
 }
 
