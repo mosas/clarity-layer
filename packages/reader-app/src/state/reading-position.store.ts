@@ -4,6 +4,13 @@ import { useDocumentStore } from './document.store'
 /** Same key ReadingPositionStore writes through createStorage('clarity'). */
 const POSITION_STORAGE_KEY = 'clarity:reading-position'
 
+let restoring = false
+
+/** True while a saved block is being scrolled back into place. */
+export function isReadingPositionRestoring(): boolean {
+  return restoring
+}
+
 export function readStoredReadingPosition(url: string): ReadingPosition | undefined {
   if (typeof window === 'undefined') return
   try {
@@ -16,17 +23,33 @@ export function readStoredReadingPosition(url: string): ReadingPosition | undefi
   }
 }
 
-function scrollToBlock(blockId: string) {
-  if (typeof document === 'undefined') return
+function releaseRestore() {
+  // A short hold covers the scroll-driven observer callback.
+  // setTimeout still runs when animation frames are paused.
   setTimeout(() => {
-    document.getElementById(blockId)?.scrollIntoView?.({ block: 'start' })
+    restoring = false
+  }, 50)
+}
+
+function scrollToBlock(blockId: string) {
+  if (typeof document === 'undefined') {
+    restoring = false
+    return
+  }
+  setTimeout(() => {
+    document.getElementById(blockId)?.scrollIntoView({ block: 'start' })
+    releaseRestore()
   }, 0)
 }
 
 /** Restore the saved block for this document, before the reader overwrites it. */
 export function restoreReadingPosition(url: string): string | null {
   const saved = readStoredReadingPosition(url)
-  if (!saved) return null
+  if (!saved) {
+    restoring = false
+    return null
+  }
+  restoring = true
   const state = useDocumentStore.getState()
   if (state.currentBlockId !== saved.blockId) {
     state.setCurrentBlockId(saved.blockId)

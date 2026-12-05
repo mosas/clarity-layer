@@ -45,13 +45,15 @@ export function createProfileStorage(store: ProfilesStore = defaultProfiles()): 
   return {
     async saveMyReadingProfile(profile) {
       const saved = toMyReadingProfile(profile)
-      await store.save(saved)
+      // Store a separate copy so later edits to the returned profile
+      // do not rewrite the saved snapshot.
+      await store.save(cloneProfile(saved))
       await store.setActive(saved.id)
       return saved
     },
     async loadSavedReadingProfile() {
       const active = await store.getActive()
-      return active.id === MY_READING_PROFILE_ID ? active : null
+      return active.id === MY_READING_PROFILE_ID ? cloneProfile(active) : null
     },
     async setActiveReadingProfile(id) {
       await store.setActive(id)
