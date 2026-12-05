@@ -33,10 +33,40 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
+/* Fluid frame. Do not set a fixed width here. */
+.clarity-reader {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+}
+
 article.clarity-article {
+  width: 100%;
+  max-width: calc(var(--clarity-max-en-chars) * 1ch);
+  margin-inline: auto;
+  padding: 2rem 1rem 12rem;
+}
+
+article.clarity-article[data-lang="zh"],
+article.clarity-article[data-lang="ja"],
+article.clarity-article[data-lang="ko"],
+article.clarity-article[data-lang="mixed"] {
   max-width: calc(var(--clarity-max-zh-chars) * 1em);
-  margin: 32px auto;
-  padding: 0 16px 200px;
+}
+
+.clarity-article-header {
+  margin-bottom: 1.6em;
+}
+
+article.clarity-article h1.clarity-article-title {
+  margin: 0 0 0.35em;
+}
+
+.clarity-article-byline {
+  margin: 0;
+  font-size: 0.9em;
+  opacity: 0.7;
 }
 
 article.clarity-article :is(h1, h2, h3, h4) {
@@ -52,24 +82,95 @@ article.clarity-article p {
   margin: 0 0 var(--clarity-paragraph-spacing);
 }
 
-article.clarity-article a { color: var(--clarity-link); }
+article.clarity-article a {
+  color: var(--clarity-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+article.clarity-article ul,
+article.clarity-article ol {
+  margin: 0 0 var(--clarity-paragraph-spacing);
+  padding-left: 1.4em;
+}
+
+article.clarity-article li {
+  margin: 0.35em 0;
+}
+
+article.clarity-article li p {
+  margin: 0;
+}
 
 article.clarity-article blockquote {
   background: var(--clarity-quote-bg);
   border-left: 4px solid var(--clarity-link);
   padding: 0.6em 1em;
-  margin: 1em 0;
+  margin: 1.2em 0;
+}
+
+article.clarity-article blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+article.clarity-article figure {
+  margin: 1.4em 0;
+  max-width: 100%;
+}
+
+article.clarity-article img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+article.clarity-article figcaption {
+  margin-top: 0.45em;
+  font-size: 0.85em;
 }
 
 article.clarity-article pre {
-  background: rgba(0, 0, 0, 0.05);
-  padding: 12px 14px;
+  max-width: 100%;
+  background: color-mix(in srgb, var(--clarity-text) 8%, var(--clarity-bg));
+  color: var(--clarity-text);
+  padding: 0.8em 1em;
   border-radius: 8px;
   overflow-x: auto;
   font-size: 0.95em;
+}
+
+article.clarity-article pre,
+article.clarity-article code {
+  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace;
+}
+
+article.clarity-article hr {
+  border: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--clarity-text) 28%, transparent);
+  margin: 2em 0;
+}
+
+.clarity-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 var(--clarity-paragraph-spacing);
+}
+
+article.clarity-article table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+article.clarity-article td,
+article.clarity-article th {
+  border-bottom: 1px solid color-mix(in srgb, var(--clarity-text) 20%, transparent);
+  padding: 0.4em 0.6em;
+  text-align: left;
 }
 
 article.clarity-article .clarity-current-block {
   background: color-mix(in srgb, var(--clarity-highlight) 30%, transparent);
   border-radius: 6px;
 }
+

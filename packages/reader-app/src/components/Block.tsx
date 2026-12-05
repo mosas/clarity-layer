@@ -57,15 +57,17 @@ export function Block({ block }: { block: ReadingBlock }) {
       )
     case 'table':
       return (
-        <table id={block.id} data-block-id={block.id} className={cls}>
-          <tbody>
-            {block.rows.map((row, ri) => (
-              <tr key={ri}>{row.map((cell, ci) => (
-                <td key={ci}>{cell.map((n, ni) => <Inline key={ni} node={n} />)}</td>
-              ))}</tr>
-            ))}
-          </tbody>
-        </table>
+        <div id={block.id} data-block-id={block.id} className={cls ? `clarity-table-scroll ${cls}` : 'clarity-table-scroll'}>
+          <table>
+            <tbody>
+              {block.rows.map((row, ri) => (
+                <tr key={ri}>{row.map((cell, ci) => (
+                  <td key={ci}>{cell.map((n, ni) => <Inline key={ni} node={n} />)}</td>
+                ))}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )
     case 'divider':
       return <hr id={block.id} data-block-id={block.id} className={cls} />

@@ -1,9 +1,19 @@
+import type { ReadingBlock, ReadingDocument } from '@clarity/core'
 import { useDocumentStore } from '../state/document.store'
 import { Block } from './Block'
 import { Outline } from './Outline'
 import { EyeRestOverlay } from './EyeRestOverlay'
+import { ReaderShell } from './ReaderShell'
 import { useReadingPosition } from '../hooks/useReadingPosition'
 import { useEyeRest } from '../hooks/useEyeRest'
+
+function bodyBlocks(doc: ReadingDocument): ReadingBlock[] {
+  const first = doc.blocks[0]
+  if (first?.type === 'heading' && first.text.trim() === doc.meta.title.trim()) {
+    return doc.blocks.slice(1)
+  }
+  return doc.blocks
+}
 
 export function ReaderView() {
   const doc = useDocumentStore(s => s.doc)
@@ -12,19 +22,19 @@ export function ReaderView() {
 
   if (!doc) return null
 
+  const lang = doc.meta.language ?? ''
+
   return (
-    <>
+    <ReaderShell>
       <Outline />
-      <article className="clarity-article">
-        <header style={{ marginBottom: 28 }}>
-          <h1 style={{ marginBottom: 8 }}>{doc.meta.title}</h1>
-          {doc.meta.author && (
-            <div style={{ opacity: 0.7, fontSize: '0.9em' }}>{doc.meta.author}</div>
-          )}
+      <article className="clarity-article" lang={lang || undefined} data-lang={lang}>
+        <header className="clarity-article-header">
+          {doc.meta.title && <h1 className="clarity-article-title">{doc.meta.title}</h1>}
+          {doc.meta.author && <p className="clarity-article-byline">{doc.meta.author}</p>}
         </header>
-        {doc.blocks.map(b => <Block key={b.id} block={b} />)}
+        {bodyBlocks(doc).map(b => <Block key={b.id} block={b} />)}
       </article>
       {resting && <EyeRestOverlay onDismiss={dismiss} />}
-    </>
+    </ReaderShell>
   )
 }
