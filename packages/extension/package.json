@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",
-    "build": "vite build && tsx ../../scripts/gen-manifest.ts"
+    "build": "vite build --config vite.background.config.ts && vite build --config vite.content.config.ts && vite build && tsx ../../scripts/gen-manifest.ts"
   },
   "dependencies": {
     "@clarity/core": "workspace:*",
@@ -12,7 +12,8 @@
     "@clarity/storage": "workspace:*",
     "@clarity/ai-controller": "workspace:*",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "@clarity/reader-app": "workspace:*"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.268",

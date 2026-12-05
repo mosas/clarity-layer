@@ -3,23 +3,20 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 
 /**
- * The extension has three independent entry points:
- *   - background service worker
- *   - content script
- *   - popup / options HTML pages
- * Each is built separately so the SW stays small.
+ * Popup / options UI build. Background and content are built by sibling
+ * configs (vite.background.config.ts / vite.content.config.ts) so the
+ * content script can be a classic IIFE with no ESM chunk imports.
  */
 export default defineConfig({
+  base: './',
   plugins: [react()],
   build: {
     outDir: 'dist',
-    emptyOutDir: true,
+    emptyOutDir: false,
     rollupOptions: {
       input: {
-        background: resolve(__dirname, 'src/background/index.ts'),
-        content: resolve(__dirname, 'src/content/index.ts'),
-        popup: resolve(__dirname, 'src/popup/index.html'),
-        options: resolve(__dirname, 'src/options/index.html'),
+        popup: resolve(__dirname, 'popup.html'),
+        options: resolve(__dirname, 'options.html'),
       },
       output: {
         entryFileNames: '[name].js',

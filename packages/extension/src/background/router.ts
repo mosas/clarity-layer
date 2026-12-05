@@ -1,19 +1,45 @@
 /// <reference types="chrome" />
-import { isClarityMessage, type ClarityMessage } from './messaging'
+import { isClarityMessage, type ClarityMessage, type ClarityResponse } from './messaging'
+import { openReaderForActiveTab, openReaderForTab, stashAndOpenReader } from './open-reader'
+import { emptyExtractError, isEmptyDocument } from '../page-guards'
 
-const READER_URL = chrome.runtime.getURL('reader/index.html')
-
-export async function handleMessage(raw: unknown, _sender: chrome.runtime.MessageSender) {
+export async function handleMessage(
+  raw: unknown,
+  _sender: chrome.runtime.MessageSender,
+): Promise<ClarityResponse | { ok: boolean }> {
   if (!isClarityMessage(raw)) return { ok: false }
   const msg = raw as ClarityMessage
+
   switch (msg.type) {
-    case 'EXTRACT_RESULT': {
-      // Stash the extracted doc in session storage and open the reader tab.
-      const key = `doc:${Date.now()}`
-      await chrome.storage.session?.set({ [key]: msg.doc })
-      await chrome.tabs.create({ url: `${READER_URL}?docKey=${encodeURIComponent(key)}` })
-      return { ok: true }
+    case 'OPEN_READER_FOR_TAB': {
+      if (typeof msg.tabId === 'number') return openReaderForTab(msg.tabId)
+      return openReaderForActiveTab()
     }
+
+    case 'OPEN_READER': {
+      if (isEmptyDocument(msg.doc)) {
+        return { ok: false, error: emptyExtractError() }
+      }
+      const { docKey } = await stashAndOpenReader(msg.doc)
+      return { ok: true, docKey }
+    }
+
+    case 'EXTRACT_RESULT': {
+      // Legacy path: content script pushed the doc directly.
+      if (isEmptyDocument(msg.doc)) {
+        return { ok: false, error: emptyExtractError() }
+      }
+      const { docKey } = await stashAndOpenReader(msg.doc)
+      return { ok: true, docKey }
+    }
+
+    case 'EXTRACT_FAILED':
+      return { ok: false, error: msg.error }
+
+    case 'RUN_EXTRACT':
+      // Handled only in the content script.
+      return { ok: true }
+
     default:
       return { ok: true }
   }

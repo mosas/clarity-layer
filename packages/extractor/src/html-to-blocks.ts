@@ -64,11 +64,14 @@ function blockFromElement(el: Element): ReadingBlock | ReadingBlock[] | null {
     return { type: 'paragraph', id, children }
   }
   if (tag === 'img') {
+    const img = el as HTMLImageElement
+    // Prefer the raw attribute so extractArticle can absolutize against sourceUrl
+    // (jsdom / browsers resolve .src against the wrong base for string HTML).
     return {
       type: 'image',
       id,
-      src: (el as HTMLImageElement).src,
-      alt: (el as HTMLImageElement).alt || undefined,
+      src: img.getAttribute('src') || img.src,
+      alt: img.alt || undefined,
     }
   }
   if (tag === 'figure') {
@@ -78,7 +81,7 @@ function blockFromElement(el: Element): ReadingBlock | ReadingBlock[] | null {
     return {
       type: 'image',
       id,
-      src: img.src,
+      src: img.getAttribute('src') || img.src,
       alt: img.alt || undefined,
       caption: cap?.textContent?.trim() || undefined,
     }

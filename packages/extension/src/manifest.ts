@@ -13,7 +13,9 @@ export interface ManifestV3 {
   action: {
     default_title: string
     default_popup: string
+    default_icon?: Record<string, string>
   }
+  icons?: Record<string, string>
   background: { service_worker: string; type: 'module' }
   content_scripts: Array<{
     matches: string[]
@@ -39,6 +41,16 @@ export function buildManifest(): ManifestV3 {
     action: {
       default_title: 'Open in Clarity Reader',
       default_popup: 'popup.html',
+      default_icon: {
+        '16': 'icons/icon-16.png',
+        '32': 'icons/icon-32.png',
+        '48': 'icons/icon-48.png',
+      },
+    },
+    icons: {
+      '16': 'icons/icon-16.png',
+      '32': 'icons/icon-32.png',
+      '48': 'icons/icon-48.png',
     },
     background: { service_worker: 'background.js', type: 'module' },
     content_scripts: [], // we inject programmatically on user action

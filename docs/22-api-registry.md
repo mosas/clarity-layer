@@ -195,9 +195,29 @@ Stable entry points:
 buildManifest
 handleMessage
 runExtract
+openReaderForTab
+isRestrictedUrl
+isEmptyDocument
 ```
 
-Message types must stay aligned with `packages/extension/src/background/messaging.ts`.
+Message types must stay aligned with `packages/extension/src/background/messaging.ts`:
+
+```ts
+type ClarityMessage =
+  | { type: 'RUN_EXTRACT' }
+  | { type: 'EXTRACT_RESULT'; doc: ReadingDocument }
+  | { type: 'EXTRACT_FAILED'; error: ExtractError }
+  | { type: 'OPEN_READER'; doc: ReadingDocument }
+  | { type: 'OPEN_READER_FOR_TAB'; tabId?: number }
+```
+
+Reader handoff (extension bootstrap → reader-app, via `window.postMessage`):
+
+```ts
+{ type: 'CLARITY_REQUEST_DOCUMENT'; docKey: string }
+{ type: 'CLARITY_DOCUMENT'; doc: ReadingDocument }
+{ type: 'CLARITY_DOCUMENT_ERROR'; message: string }
+```
 
 ---
 
