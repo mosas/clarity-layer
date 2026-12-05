@@ -43,3 +43,9 @@ if (typeof window !== 'undefined' && !readableStorage(window)) {
     value: localStorageShim,
   })
 }
+
+// jsdom does not implement Element.scrollIntoView. Reader tests that await
+// can let a saved-position timer run and otherwise throw after assertions.
+if (typeof Element !== 'undefined' && typeof Element.prototype.scrollIntoView !== 'function') {
+  Element.prototype.scrollIntoView = function scrollIntoView() {}
+}

@@ -44,6 +44,7 @@ describe('ProfileSwitcher', () => {
     })
     window.localStorage.removeItem('clarity:profiles')
     window.localStorage.removeItem('clarity:profile.active')
+    window.localStorage.removeItem('clarity:reading-position')
     useProfileStore.setState({ savedCustomProfile: null })
     useDocumentStore.setState({ doc: null, currentBlockId: null })
   })
@@ -111,6 +112,11 @@ describe('ProfileSwitcher', () => {
   })
 
   it('lists 我的阅读方式 after save and restores it when switching back', async () => {
+    // A saved position schedules scrollIntoView on a timer; this test awaits,
+    // so jsdom must have a stub (see tests/setup-local-storage.ts).
+    window.localStorage.setItem('clarity:reading-position', JSON.stringify([
+      { url: sample.meta.sourceUrl, blockId: 'p1', updatedAt: 1 },
+    ]))
     useDocumentStore.getState().setDoc(sample)
     const day = PRESET_PROFILES['day-comfort']!
     await act(async () => {
