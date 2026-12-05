@@ -107,6 +107,9 @@ importers:
       '@clarity/extractor':
         specifier: workspace:*
         version: link:../extractor
+      '@clarity/reader-app':
+        specifier: workspace:*
+        version: link:../reader-app
       '@clarity/storage':
         specifier: workspace:*
         version: link:../storage
