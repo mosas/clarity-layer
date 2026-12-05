@@ -10,7 +10,11 @@ import {
   validatePatch,
 } from '@clarity/core'
 import { applyPatch } from '@clarity/ai-controller'
-import { createProfileStorage, ProfilesStore } from '@clarity/storage'
+import {
+  createProfileStorage,
+  MY_READING_PROFILE_ID,
+  ProfilesStore,
+} from '@clarity/storage'
 
 let styleEl: HTMLStyleElement | null = null
 function injectProfileCss(profile: ReadingProfile) {
@@ -27,6 +31,8 @@ function injectProfileCss(profile: ReadingProfile) {
 let writes: Promise<void> = Promise.resolve()
 let hydrationToken = 0
 let profileHydrated = false
+/** Bumped when save/reset commits a custom-style snapshot, so a stale refresh cannot overwrite it. */
+let savedCustomGeneration = 0
 
 function track(work: Promise<unknown>) {
   writes = writes.then(() => work).then(() => undefined, () => undefined)
@@ -34,6 +40,17 @@ function track(work: Promise<unknown>) {
 
 const profiles = new ProfilesStore()
 const storage = createProfileStorage(profiles)
+
+function cloneProfile(profile: ReadingProfile): ReadingProfile {
+  return JSON.parse(JSON.stringify(profile)) as ReadingProfile
+}
+
+/** Saved custom style from local storage, whether or not it is active. */
+async function readStoredCustomProfile(): Promise<ReadingProfile | null> {
+  const all = await profiles.list()
+  const custom = all.find(p => p.id === MY_READING_PROFILE_ID && !p.builtIn)
+  return custom ? cloneProfile(custom) : null
+}
 
 /** Day comfort is the boot default, and a missing active key looks the same. */
 async function profileToRestore(): Promise<ReadingProfile | null> {
@@ -49,6 +66,8 @@ export function waitForProfileWrites(): Promise<void> {
 interface ProfileState {
   profile: ReadingProfile
   originId: string
+  /** Last saved 「我的阅读方式」, or null when none is stored. */
+  savedCustomProfile: ReadingProfile | null
   undo: ReadingProfile[]
   undoControl: ComfortControlName | null
   setProfile: (p: ReadingProfile) => void
@@ -58,6 +77,7 @@ interface ProfileState {
   resetComfort: () => string
   saveReadingProfile: () => Promise<string>
   rehydrateReadingProfile: () => Promise<ReadingProfile | null>
+  refreshSavedCustomProfile: () => Promise<ReadingProfile | null>
 }
 
 function remember(profile: ReadingProfile) {
@@ -74,16 +94,21 @@ function remember(profile: ReadingProfile) {
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: PRESET_PROFILES['day-comfort']!,
   originId: DEFAULT_PROFILE_ID,
+  savedCustomProfile: null,
   undo: [],
   undoControl: null,
   setProfile: (profile) => {
     const automaticDefault = profile.builtIn && profile.id === DEFAULT_PROFILE_ID
     if (!profileHydrated && automaticDefault) {
       const token = ++hydrationToken
+      const generation = savedCustomGeneration
       remember(profile)
-      const work = profileToRestore().then(saved => {
+      const work = Promise.all([profileToRestore(), readStoredCustomProfile()]).then(([saved, custom]) => {
         if (token !== hydrationToken) return
         profileHydrated = true
+        if (generation === savedCustomGeneration) {
+          set({ savedCustomProfile: custom })
+        }
         if (saved) remember(saved)
       })
       track(work)
@@ -126,14 +151,18 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     const baseline = PRESET_PROFILES[current.id]
       ?? PRESET_PROFILES[get().originId]
       ?? PRESET_PROFILES[DEFAULT_PROFILE_ID]!
+    savedCustomGeneration += 1
     if (current !== baseline) {
       set({
         profile: baseline,
         originId: baseline.id,
         undo: [...get().undo, current],
         undoControl: null,
+        savedCustomProfile: null,
       })
       injectProfileCss(baseline)
+    } else {
+      set({ savedCustomProfile: null })
     }
     track(storage.resetSavedReadingProfile(baseline.id))
     return '已恢复默认。'
@@ -141,7 +170,8 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   saveReadingProfile: () => {
     const work = (async () => {
       const saved = await storage.saveMyReadingProfile(get().profile)
-      set({ profile: saved })
+      savedCustomGeneration += 1
+      set({ profile: saved, savedCustomProfile: cloneProfile(saved) })
       injectProfileCss(saved)
       return '已保存'
     })()
@@ -149,10 +179,30 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     return work
   },
   rehydrateReadingProfile: async () => {
-    const saved = await profileToRestore()
+    const generation = savedCustomGeneration
+    const [saved, custom] = await Promise.all([
+      profileToRestore(),
+      readStoredCustomProfile(),
+    ])
     profileHydrated = true
+    if (generation === savedCustomGeneration) {
+      set({ savedCustomProfile: custom })
+    }
     if (saved) remember(saved)
     return saved
+  },
+  refreshSavedCustomProfile: () => {
+    const generation = savedCustomGeneration
+    const work = (async () => {
+      const custom = await readStoredCustomProfile()
+      if (generation !== savedCustomGeneration) {
+        return get().savedCustomProfile
+      }
+      set({ savedCustomProfile: custom })
+      return custom
+    })()
+    track(work)
+    return work
   },
 }))
 
