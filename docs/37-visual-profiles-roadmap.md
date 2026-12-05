@@ -262,13 +262,15 @@ Use when:
 Core settings:
 
 ```text
-fontSize: 24px
-fontWeight: 500
-lineHeight: 1.85
-paragraphSpacing: 1.35
-Chinese line width: 26–30 chars
-background: warm cream
+fontSize: 28px
+fontWeight: 600
+lineHeight: 2.0
+paragraphSpacing: 1.5
+Chinese line width: 26 chars
+English line width: 52 chars
+background: warm cream (#F4E3C1)
 text: strong dark gray
+link: #2A56A8
 largeControls: true
 currentParagraphHighlight: true
 ```

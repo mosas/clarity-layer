@@ -36,7 +36,7 @@ Inside the reader:
 | --- | --- |
 | Day Comfort / 白天舒适 | Warm paper (`#F7F3EA`), 21px type, a comfortable line for a long daytime read. Listening is off. |
 | Evening Soft Dark / 夜间柔暗 | Soft dark background (`#121417`) and warm text (`#E6E0D6`) for night reading, with reduced motion. Listening is off. |
-| Middle-Age Large Print / 中年大字 | Larger, heavier type (24px), looser lines, a shorter measure, stronger contrast, large controls, and listening. |
+| Middle-Age Large Print / 中年大字 | Larger, heavier type (28px), looser lines, a shorter measure, stronger contrast, large controls, and listening. |
 | Low Fatigue Audio-Assisted / 低疲劳听读 | A calmer page (23px, wider spacing, shorter lines) with slightly slower speech, so you can hand the article to your ears. |
 
 Start from any style, then tune it. The tuned style can be saved and restored on this device. If you are still on Day Comfort, that remains the default.
