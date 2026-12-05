@@ -1,0 +1,116 @@
+.clarity-tuner-open,
+.clarity-tuner-step,
+.clarity-tuner-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 35%, transparent);
+  border-radius: 10px;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clarity-tuner-open {
+  position: fixed;
+  z-index: 25;
+  right: 1rem;
+  bottom: 5.5rem;
+}
+
+.clarity-tuner-open:focus-visible,
+.clarity-tuner-step:focus-visible,
+.clarity-tuner-action:focus-visible,
+.clarity-tuner-slider:focus-visible {
+  outline: 2px solid var(--clarity-text);
+  outline-offset: 2px;
+}
+
+.clarity-tuner-step:disabled,
+.clarity-tuner-action:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.clarity-tuner {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(22rem, 100%);
+  overflow: auto;
+  padding: 1rem 1rem 6rem;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+  border-left: 1px solid color-mix(in srgb, var(--clarity-text) 25%, transparent);
+}
+
+.clarity-tuner h2,
+.clarity-tuner p {
+  margin: 0 0 0.6em;
+}
+
+.clarity-tuner h2:focus {
+  outline: none;
+}
+
+.clarity-tuner-current,
+.clarity-tuner-state,
+.clarity-tuner-scale {
+  display: block;
+}
+
+.clarity-tuner-control {
+  margin: 1rem 0;
+}
+
+.clarity-tuner-label {
+  font-weight: 600;
+}
+
+.clarity-tuner-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.clarity-tuner-slider {
+  flex: 1;
+  min-width: 44px;
+  min-height: 44px;
+  accent-color: var(--clarity-text);
+}
+
+.clarity-tuner-slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+}
+
+.clarity-tuner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.clarity-tuner-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 720px) {
+  .clarity-tuner {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-height: 70vh;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--clarity-text) 25%, transparent);
+  }
+}

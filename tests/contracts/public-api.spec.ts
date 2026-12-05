@@ -6,6 +6,9 @@ import {
   getPreset,
   profileToCssVariables,
   resolveLineWidth,
+  buildPatchFromComfortControl,
+  readComfortControl,
+  COMFORT_CONTROL_RANGES,
   contrastRatio,
   meetsContrast,
   validatePatch,
@@ -57,6 +60,12 @@ describe('public API contract', () => {
     expect(getPreset('missing-preset').id).toBe(DEFAULT_PROFILE_ID)
     expect(typeof profileToCssVariables).toBe('function')
     expect(typeof resolveLineWidth).toBe('function')
+    expect(typeof buildPatchFromComfortControl).toBe('function')
+    expect(typeof readComfortControl).toBe('function')
+    expect(COMFORT_CONTROL_RANGES.text_size).toBeDefined()
+    expect(COMFORT_CONTROL_RANGES.line_spacing).toBeDefined()
+    expect(COMFORT_CONTROL_RANGES.background_softness).toBeDefined()
+    expect(COMFORT_CONTROL_RANGES.line_width).toBeDefined()
   })
 
   it('exports stable core guardrail API', () => {

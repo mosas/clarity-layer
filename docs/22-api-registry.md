@@ -39,6 +39,16 @@ export const DEFAULT_PROFILE_ID: string
 export function getPreset(id: string): ReadingProfile
 export function profileToCssVariables(profile: ReadingProfile, selector?: string): string
 export function resolveLineWidth(lang: string, profile: ReadingProfile): string
+
+export type ComfortControlName
+export interface ComfortControlRange
+export const COMFORT_CONTROL_RANGES: Record<ComfortControlName, ComfortControlRange>
+export function readComfortControl(control: ComfortControlName, profile: ReadingProfile): number
+export function buildPatchFromComfortControl(
+  control: ComfortControlName,
+  value: number | boolean,
+  currentProfile: ReadingProfile
+): ProfilePatch
 ```
 
 ---
