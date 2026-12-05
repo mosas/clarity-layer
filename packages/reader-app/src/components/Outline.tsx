@@ -1,3 +1,4 @@
+import '../styles/reader-chrome.css'
 import { useDocumentStore } from '../state/document.store'
 import { useProfileStore } from '../state/profile.store'
 
@@ -10,20 +11,13 @@ export function Outline() {
   if (headings.length === 0) return null
 
   return (
-    <nav
-      aria-label="Outline"
-      style={{
-        position: 'fixed',
-        top: 64,
-        left: 24,
-        maxWidth: 220,
-        fontSize: 13,
-        opacity: 0.85,
-      }}
-    >
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+    <nav className="clarity-outline" aria-label="大纲">
+      <ul>
         {headings.map(h => h.type === 'heading' && (
-          <li key={h.id} style={{ paddingLeft: (h.level - 1) * 10, margin: '4px 0' }}>
+          <li
+            key={h.id}
+            style={{ paddingLeft: `${(h.level - 1) * 0.65}rem` }}
+          >
             <a href={`#${h.id}`}>{h.text}</a>
           </li>
         ))}

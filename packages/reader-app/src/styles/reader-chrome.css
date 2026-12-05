@@ -1,0 +1,140 @@
+/* Listen bar, outline, and eye-rest overlay — themed only through --clarity-*. */
+
+.clarity-audio-controls {
+  position: fixed;
+  z-index: 20;
+  right: 1.5rem;
+  bottom: 6rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 25%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.clarity-audio-controls button,
+.clarity-eye-rest-dismiss,
+.clarity-outline a {
+  /* 32px normally; 44px when --clarity-large-controls is 1 */
+  min-width: calc(32px + (var(--clarity-large-controls) * 12px));
+  min-height: calc(32px + (var(--clarity-large-controls) * 12px));
+}
+
+.clarity-audio-controls button {
+  padding: 0.35rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 35%, transparent);
+  background: color-mix(in srgb, var(--clarity-text) 8%, var(--clarity-bg));
+  color: var(--clarity-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clarity-audio-controls button.clarity-audio-ghost {
+  background: transparent;
+}
+
+.clarity-audio-controls button:focus-visible,
+.clarity-eye-rest-dismiss:focus-visible,
+.clarity-outline a:focus-visible {
+  outline: 2px solid var(--clarity-text);
+  outline-offset: 2px;
+}
+
+.clarity-audio-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85em;
+  color: var(--clarity-text);
+}
+
+.clarity-audio-rate input[type='range'] {
+  min-width: calc(32px + (var(--clarity-large-controls) * 12px));
+  min-height: calc(32px + (var(--clarity-large-controls) * 12px));
+  accent-color: var(--clarity-text);
+}
+
+.clarity-outline {
+  position: fixed;
+  z-index: 15;
+  top: 4rem;
+  left: 1.5rem;
+  max-width: 14rem;
+  font-size: 0.85em;
+  color: var(--clarity-text);
+}
+
+.clarity-outline ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.clarity-outline li {
+  margin: 0.15rem 0;
+}
+
+.clarity-outline a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0.2rem 0.4rem;
+  border-radius: 8px;
+  color: var(--clarity-link);
+  text-decoration: none;
+}
+
+.clarity-outline a:hover {
+  background: color-mix(in srgb, var(--clarity-link) 12%, var(--clarity-bg));
+}
+
+.clarity-eye-rest {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--clarity-bg) 35%, rgba(0, 0, 0, 0.72));
+  color: var(--clarity-text);
+}
+
+.clarity-eye-rest-panel {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 22rem;
+  border-radius: 12px;
+  background: var(--clarity-bg);
+  color: var(--clarity-text);
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 30%, transparent);
+}
+
+.clarity-eye-rest-title {
+  font-size: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.clarity-eye-rest-copy {
+  opacity: 0.85;
+  margin-bottom: 1rem;
+}
+
+.clarity-eye-rest-count {
+  font-size: 2.6rem;
+  font-weight: 600;
+}
+
+.clarity-eye-rest-dismiss {
+  margin-top: 1.1rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--clarity-text) 35%, transparent);
+  background: transparent;
+  color: var(--clarity-text);
+  font: inherit;
+  cursor: pointer;
+}

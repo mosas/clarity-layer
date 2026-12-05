@@ -1,4 +1,4 @@
-import { Button, Slider } from '@clarity/shared-ui'
+import '../styles/reader-chrome.css'
 import { useAudioStore } from '../state/audio.store'
 import { useTTS } from '../hooks/useTTS'
 import { useProfileStore } from '../state/profile.store'
@@ -14,29 +14,35 @@ export function AudioControls() {
   if (!enabled || !queue) return null
 
   return (
-    <div style={{
-      position: 'fixed', right: 24, bottom: 96,
-      display: 'flex', gap: 8, alignItems: 'center',
-      padding: 10, borderRadius: 12,
-      background: 'rgba(0,0,0,0.05)', backdropFilter: 'blur(4px)',
-    }}>
-      <Button
-        size="sm"
+    <div className="clarity-audio-controls" aria-label="听读控制">
+      <button
+        type="button"
         onClick={() => {
           if (playing) { queue.pause(); setPlaying(false) }
           else         { queue.play();  setPlaying(true)  }
         }}
       >
         {playing ? '暂停' : '朗读'}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={() => queue.skip()}>下一段</Button>
-      <Slider
-        min={0.7}
-        max={1.5}
-        step={0.05}
-        value={rate}
-        onChange={(e) => setRate(parseFloat(e.target.value))}
-      />
+      </button>
+      <button
+        type="button"
+        className="clarity-audio-ghost"
+        onClick={() => queue.skip()}
+      >
+        下一段
+      </button>
+      <label className="clarity-audio-rate">
+        <span>语速</span>
+        <input
+          type="range"
+          min={0.7}
+          max={1.5}
+          step={0.05}
+          value={rate}
+          aria-label="语速"
+          onChange={(e) => setRate(parseFloat(e.target.value))}
+        />
+      </label>
     </div>
   )
 }

@@ -17,6 +17,8 @@
   --clarity-max-en-chars: 70;
   --clarity-text-align: left;
   --clarity-paragraph-highlight: 1;
+  --clarity-large-controls: 0;
+  --clarity-reduce-motion: 0;
   --clarity-tts-enabled: 0;
   --clarity-tts-rate: 1;
 }
