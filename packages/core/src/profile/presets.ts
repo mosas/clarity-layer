@@ -127,7 +127,7 @@ export const PRESET_PROFILES: Record<string, ReadingProfile> = {
     colors: {
       background: '#F4E3C1',
       text: '#1F2328',
-      link: '#2E5AAC',
+      link: '#2A56A8',
       quoteBackground: '#E8D2A0',
       highlight: '#FFE9A8',
       contrastMode: 'high',

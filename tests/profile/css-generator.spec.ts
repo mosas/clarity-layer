@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { profileToCssVariables, PRESET_PROFILES } from '@clarity/core'
+import { contrastRatio, profileToCssVariables, PRESET_PROFILES } from '@clarity/core'
 
 /**
  * Stable --clarity-* names. Reader styles and later patch cards depend on
@@ -93,8 +93,11 @@ describe('profileToCssVariables', () => {
     expect(large.get('--clarity-bg')).toBe('#F4E3C1')
     expect(large.get('--clarity-text')).toBe('#1F2328')
     expect(large.get('--clarity-quote-bg')).toBe('#E8D2A0')
+    expect(large.get('--clarity-link')).toBe('#2A56A8')
     expect(large.get('--clarity-paragraph-highlight')).toBe('1')
     expect(large.get('--clarity-large-controls')).toBe('1')
+    expect(contrastRatio('#2A56A8', '#E8D2A0')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio('#2A56A8', '#F4E3C1')).toBeGreaterThanOrEqual(4.5)
 
     expect(Number.parseInt(large.get('--clarity-font-size')!, 10))
       .toBeGreaterThan(Number.parseInt(day.get('--clarity-font-size')!, 10))
