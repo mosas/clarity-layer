@@ -167,6 +167,40 @@ describe('ProfileSwitcher', () => {
     expect(profileCss()).toContain('--clarity-font-size: 28px')
   })
 
+  it('keeps tuned clarity, listening, and eye rest when switching back to 我的阅读方式', async () => {
+    useDocumentStore.getState().setDoc(sample)
+    const day = PRESET_PROFILES['day-comfort']!
+    await act(async () => {
+      useProfileStore.getState().setProfile(day)
+      await waitForProfileWrites()
+      useProfileStore.getState().previewComfort('text_clarity', 600)
+      useProfileStore.getState().previewComfort('audio_assist', 1)
+      useProfileStore.getState().previewComfort('eye_rest', 1)
+      await useProfileStore.getState().saveReadingProfile()
+      await waitForProfileWrites()
+    })
+
+    const view = render()
+    await act(async () => {
+      await waitForProfileWrites()
+    })
+    act(() => {
+      buttonNamed(view, 'Evening Soft Dark').click()
+    })
+    expect(useProfileStore.getState().profile.id).toBe('evening-soft-dark')
+
+    act(() => {
+      buttonNamed(view, MY_READING_PROFILE_NAME).click()
+    })
+    const restored = useProfileStore.getState().profile
+    expect(restored.typography.fontWeight).toBe(600)
+    expect(restored.colors.text).toBe('#1F2328')
+    expect(restored.audio.enabled).toBe(true)
+    expect(restored.audio.autoHighlight).toBe(true)
+    expect(restored.audio.eyeRestMode).toBe(true)
+    expect(restored.behavior.breakReminderMinutes).toBe(15)
+  })
+
   it('keeps a visible focus style on profile options', () => {
     const css = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), '../../packages/reader-app/src/styles/profile.css'),

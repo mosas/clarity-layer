@@ -111,6 +111,34 @@ describe('profileToCssVariables', () => {
       .toBeLessThan(Number(day.get('--clarity-max-en-chars')))
     expect(large.get('--clarity-bg')).not.toBe(day.get('--clarity-bg'))
     expect(day.get('--clarity-large-controls')).toBe('0')
+
+    const largeProfile = PRESET_PROFILES['middle-age-large-print']!
+    expect(largeProfile.audio.enabled).toBe(true)
+    expect(largeProfile.audio.eyeRestMode).toBe(false)
+    expect(largeProfile.audio.rate).toBe(1)
+    expect(largeProfile.behavior.breakReminderMinutes).toBe(15)
+  })
+
+  it('locks the low-fatigue audio-assisted preset', () => {
+    const profile = PRESET_PROFILES['low-fatigue-audio-assisted']!
+    const css = declarations(profileToCssVariables(profile))
+
+    expect(css.get('--clarity-font-size')).toBe('23px')
+    expect(css.get('--clarity-font-weight')).toBe('450')
+    expect(css.get('--clarity-line-height')).toBe('1.9')
+    expect(css.get('--clarity-paragraph-spacing')).toBe('1.3em')
+    expect(css.get('--clarity-max-zh-chars')).toBe('26')
+    expect(css.get('--clarity-max-en-chars')).toBe('56')
+    expect(css.get('--clarity-bg')).toBe('#F5EFE3')
+    expect(css.get('--clarity-text')).toBe('#222222')
+    expect(css.get('--clarity-paragraph-highlight')).toBe('1')
+    expect(css.get('--clarity-large-controls')).toBe('1')
+    expect(css.get('--clarity-tts-enabled')).toBe('1')
+    expect(css.get('--clarity-tts-rate')).toBe('0.95')
+    expect(profile.audio.enabled).toBe(true)
+    expect(profile.audio.eyeRestMode).toBe(true)
+    expect(profile.audio.rate).toBe(0.95)
+    expect(profile.behavior.breakReminderMinutes).toBe(11)
   })
 
   it('scopes variables to the requested selector', () => {

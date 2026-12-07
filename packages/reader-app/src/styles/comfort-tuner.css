@@ -1,6 +1,7 @@
 .clarity-tuner-open,
 .clarity-tuner-step,
-.clarity-tuner-action {
+.clarity-tuner-action,
+.clarity-tuner-switch {
   min-width: 44px;
   min-height: 44px;
   padding: 0.4rem 0.8rem;
@@ -22,6 +23,7 @@
 .clarity-tuner-open:focus-visible,
 .clarity-tuner-step:focus-visible,
 .clarity-tuner-action:focus-visible,
+.clarity-tuner-switch:focus-visible,
 .clarity-tuner-slider:focus-visible {
   outline: 2px solid var(--clarity-text);
   outline-offset: 2px;
@@ -82,6 +84,14 @@
   min-width: 44px;
   min-height: 44px;
   accent-color: var(--clarity-text);
+}
+
+.clarity-tuner-switch {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
 }
 
 .clarity-tuner-slider::-webkit-slider-thumb {

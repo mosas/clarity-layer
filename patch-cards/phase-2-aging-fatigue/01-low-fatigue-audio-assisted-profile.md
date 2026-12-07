@@ -1,5 +1,9 @@
 # Patch Card: Phase 2.1 — Low Fatigue Audio-Assisted Profile
 
+## Status
+
+Done on `main`. Listening, the 11 minute rest gate, and the themed listen / rest chrome are already wired. Slice A2.0 in `docs/50-phase-a2-implementation-plan.md` only adds the missing numeric assertions. Do not retune this preset there.
+
 ## Read first
 
 - AGENTS.md

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import '../styles/reader-chrome.css'
 import { useAudioStore } from '../state/audio.store'
 import { useTTS } from '../hooks/useTTS'
@@ -10,6 +11,12 @@ export function AudioControls() {
   const setPlaying = useAudioStore(s => s.setPlaying)
   const rate = useAudioStore(s => s.rate)
   const setRate = useAudioStore(s => s.setRate)
+
+  useEffect(() => {
+    if (enabled || !playing) return
+    queue?.pause()
+    setPlaying(false)
+  }, [enabled, playing, queue, setPlaying])
 
   if (!enabled || !queue) return null
 

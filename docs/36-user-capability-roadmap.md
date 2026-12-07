@@ -142,6 +142,8 @@ Your eyes change. The web should adapt.
 
 At least 5 aging/fatigue users report meaningful comfort improvement through Comfort Tuner live adjustment.
 
+The engineering sequence is `docs/50-phase-a2-implementation-plan.md`. The automated, manual, and session protocol is `docs/51-phase-a2-test-plan.md`. The gate passes when at least 5 of 8 completed sessions meet that protocol.
+
 ---
 
 ## Phase A3 — Specialized Visual Profiles

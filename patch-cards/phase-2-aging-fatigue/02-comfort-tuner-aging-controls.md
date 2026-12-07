@@ -1,12 +1,17 @@
 # Patch Card: Phase A2.2 — Comfort Tuner Aging Controls
 
+## Status
+
+Implemented. Slices A2.0–A2.3 are in the working tree. The control mapping remains `docs/50-phase-a2-implementation-plan.md`. The user-session gate in `docs/51-phase-a2-test-plan.md` is still open.
+
 ## Read first
 
 - AGENTS.md
 - CONTRACTS.md
-- docs/37-visual-profiles-roadmap.md
+- docs/50-phase-a2-implementation-plan.md
+- docs/51-phase-a2-test-plan.md
 - docs/44-comfort-tuner-design.md
-- docs/40-user-evidence-report.md
+- docs/22-api-registry.md
 
 ## Goal
 
@@ -14,13 +19,21 @@ Extend Comfort Tuner for aging vision, presbyopia, and fatigue users while keepi
 
 ## Files allowed
 
+Slice A2.1, before this card:
+
 - `packages/core/src/profile/comfort-controls.ts`
+- `docs/22-api-registry.md`
+- `tests/profile/comfort-controls.spec.ts`
+- `tests/contracts/public-api.spec.ts`
+
+This card (slice A2.2):
+
 - `packages/reader-app/src/components/ComfortTuner.tsx`
 - `packages/reader-app/src/components/AudioControls.tsx`
-- `packages/reader-app/src/components/EyeRestOverlay.tsx`
-- `packages/reader-app/src/state/profile.store.ts`
 - `packages/reader-app/src/styles/comfort-tuner.css`
-- `tests/profile/comfort-controls.spec.ts`
+- `tests/reader/comfort-tuner.spec.tsx`
+- `tests/reader/eye-rest.spec.tsx`
+- `tests/reader/reader-chrome.spec.tsx`
 
 ## Stable contracts
 
@@ -41,12 +54,13 @@ Add controls:
 眼睛累时提醒我休息一下
 ```
 
-Behavior:
+Behavior is the control specification in `docs/50-phase-a2-implementation-plan.md`:
 
-- `文字清晰度` maps to font weight and text color within safe bounds.
-- audio switch maps to `audio.enabled` and `audio.autoHighlight`.
-- eye-rest switch maps to `audio.eyeRestMode` or existing profile behavior field.
-- all changes preview live.
+- `文字清晰度` maps weight `400–600` and the light-page or dark-page text ramp.
+- The listening switch maps to `audio.enabled` and `audio.autoHighlight`, and does not start speech.
+- The rest switch maps to `audio.eyeRestMode`. Minutes change only when they fall outside `10–15` while the switch turns on.
+- Turning listening off calls the existing `TTSQueue.pause()`.
+- All three preview live. The rest overlay stays hidden until its timer fires.
 
 ## Accessibility requirements
 
@@ -69,16 +83,9 @@ Behavior:
 
 ```bash
 pnpm test tests/profile/comfort-controls.spec.ts
-pnpm --filter @clarity/reader-app build
-pnpm --filter @clarity/audio build
+pnpm test tests/reader/comfort-tuner.spec.tsx
+pnpm test tests/reader/eye-rest.spec.tsx
+pnpm test tests/contracts/public-api.spec.ts
 ```
 
-Manual:
-
-- Open Middle-Age Large Print.
-- Adjust text clarity.
-- Confirm text becomes visibly clearer.
-- Turn on audio assist.
-- Confirm audio controls appear.
-- Turn on eye-rest.
-- Confirm overlay can be triggered without flashing or layout jump.
+Manual checklist: `docs/51-phase-a2-test-plan.md`, Layer 3.

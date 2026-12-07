@@ -69,10 +69,21 @@ describe('public API contract', () => {
     expect(typeof resolveLineWidth).toBe('function')
     expect(typeof buildPatchFromComfortControl).toBe('function')
     expect(typeof readComfortControl).toBe('function')
-    expect(COMFORT_CONTROL_RANGES.text_size).toBeDefined()
-    expect(COMFORT_CONTROL_RANGES.line_spacing).toBeDefined()
-    expect(COMFORT_CONTROL_RANGES.background_softness).toBeDefined()
-    expect(COMFORT_CONTROL_RANGES.line_width).toBeDefined()
+    expect(Object.keys(COMFORT_CONTROL_RANGES).sort()).toEqual([
+      'audio_assist',
+      'background_softness',
+      'eye_rest',
+      'line_spacing',
+      'line_width',
+      'text_clarity',
+      'text_size',
+    ])
+    expect(Object.keys(PRESET_PROFILES).sort()).toEqual([
+      'day-comfort',
+      'evening-soft-dark',
+      'low-fatigue-audio-assisted',
+      'middle-age-large-print',
+    ])
   })
 
   it('exports stable core guardrail API', () => {

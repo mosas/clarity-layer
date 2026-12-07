@@ -1,5 +1,9 @@
 # Patch Card: Phase 2.0 — Middle-Age Large Print Profile
 
+## Status
+
+Done on `main` (`bfed091`). The preset lock is `tests/profile/css-generator.spec.ts`. Further A2 work follows `docs/50-phase-a2-implementation-plan.md`. Do not retune this preset in later A2 slices.
+
 ## Read first
 
 - AGENTS.md
