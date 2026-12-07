@@ -40,7 +40,14 @@ export function getPreset(id: string): ReadingProfile
 export function profileToCssVariables(profile: ReadingProfile, selector?: string): string
 export function resolveLineWidth(lang: string, profile: ReadingProfile): string
 
-export type ComfortControlName
+export type ComfortControlName =
+  | 'text_size'
+  | 'line_spacing'
+  | 'background_softness'
+  | 'line_width'
+  | 'text_clarity'
+  | 'audio_assist'
+  | 'eye_rest'
 export interface ComfortControlRange
 export const COMFORT_CONTROL_RANGES: Record<ComfortControlName, ComfortControlRange>
 export function readComfortControl(control: ComfortControlName, profile: ReadingProfile): number

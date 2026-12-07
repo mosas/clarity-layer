@@ -19,9 +19,20 @@ const CONTROLS: {
   { name: 'line_spacing', label: '行与行的距离', low: '紧', high: '松', words: ['紧', '适中', '松'] },
   { name: 'background_softness', label: '背景感觉', low: '亮', high: '柔和', words: ['亮', '适中', '柔和'] },
   { name: 'line_width', label: '每行长度', low: '长', high: '短', words: ['长', '适中', '短'] },
+  { name: 'text_clarity', label: '文字清晰度', low: '轻', high: '清楚', words: ['较轻', '适中', '清楚'] },
+]
+
+const SWITCHES: { name: ComfortControlName; label: string }[] = [
+  { name: 'audio_assist', label: '需要时可以朗读当前段落' },
+  { name: 'eye_rest', label: '眼睛累时提醒我休息一下' },
 ]
 
 function wordFor(control: ComfortControlName, value: number): string {
+  if (control === 'text_clarity') {
+    if (value <= 400) return '较轻'
+    if (value >= 550) return '清楚'
+    return '适中'
+  }
   const range = COMFORT_CONTROL_RANGES[control]
   const span = range.max - range.min || 1
   const t = (value - range.min) / span
@@ -114,6 +125,16 @@ export function ComfortTuner() {
                     aria-valuetext={`当前${currentWord}`}
                     onChange={(event) => commit(control.name, Number(event.target.value))}
                     onKeyDown={(event) => {
+                      if (event.key === 'Home') {
+                        event.preventDefault()
+                        commit(control.name, range.min)
+                        return
+                      }
+                      if (event.key === 'End') {
+                        event.preventDefault()
+                        commit(control.name, range.max)
+                        return
+                      }
                       if (!event.shiftKey) return
                       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
                       event.preventDefault()
@@ -132,6 +153,22 @@ export function ComfortTuner() {
                   </button>
                 </div>
                 <span className="clarity-tuner-scale">{control.low} — {control.high}</span>
+              </div>
+            )
+          })}
+          {SWITCHES.map(control => {
+            const on = readComfortControl(control.name, profile) === 1
+            const state = on ? '已开启' : '已关闭'
+            return (
+              <div key={control.name} className="clarity-tuner-control">
+                <button
+                  type="button"
+                  className="clarity-tuner-action clarity-tuner-switch"
+                  aria-pressed={on}
+                  onClick={() => commit(control.name, on ? 0 : 1)}
+                >
+                  {control.label}，{state}
+                </button>
               </div>
             )
           })}

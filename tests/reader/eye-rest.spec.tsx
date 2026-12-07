@@ -98,4 +98,22 @@ describe('useEyeRest eyeRestMode gate', () => {
     })
     expect(latest.resting).toBe(false)
   })
+
+  it('does not rest in the turn eyeRestMode turns on', () => {
+    const large = PRESET_PROFILES['middle-age-large-print']!
+    expect(large.audio.eyeRestMode).toBe(false)
+    useProfileStore.getState().setProfile(large)
+    const view = render()
+    expect(latest.resting).toBe(false)
+
+    act(() => {
+      useProfileStore.getState().setProfile({
+        ...large,
+        audio: { ...large.audio, eyeRestMode: true },
+      })
+    })
+
+    expect(latest.resting).toBe(false)
+    expect(view.querySelector('[data-resting]')?.getAttribute('data-resting')).toBe('no')
+  })
 })

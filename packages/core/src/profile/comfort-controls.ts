@@ -2,7 +2,7 @@ import { relativeLuminance } from '../guardrails/contrast'
 import type { ProfilePatch, ReadingProfile } from './schema'
 
 /**
- * Phase A1 comfort controls. Values are control steps, not a second profile.
+ * Comfort controls. Values are control steps, not a second profile.
  * `buildPatchFromComfortControl` turns a step into a ProfilePatch.
  */
 export type ComfortControlName =
@@ -10,6 +10,9 @@ export type ComfortControlName =
   | 'line_spacing'
   | 'background_softness'
   | 'line_width'
+  | 'text_clarity'
+  | 'audio_assist'
+  | 'eye_rest'
 
 export interface ComfortControlRange {
   min: number
@@ -23,7 +26,16 @@ export const COMFORT_CONTROL_RANGES: Record<ComfortControlName, ComfortControlRa
   line_spacing: { min: 145, max: 200, step: 5, largeStep: 10 },
   background_softness: { min: 0, max: 3, step: 1, largeStep: 1 },
   line_width: { min: 0, max: 14, step: 1, largeStep: 2 },
+  text_clarity: { min: 400, max: 600, step: 50, largeStep: 100 },
+  audio_assist: { min: 0, max: 1, step: 1, largeStep: 1 },
+  eye_rest: { min: 0, max: 1, step: 1, largeStep: 1 },
 }
+
+const CLARITY_WEIGHTS = [400, 450, 500, 550, 600] as const
+/** 轻 → 清楚 on a light page. 450 is Day Comfort. 600 is Middle-Age Large Print. */
+const LIGHT_CLARITY_TEXT = ['#3A3A3A', '#242424', '#222323', '#212226', '#1F2328'] as const
+/** 轻 → 清楚 on a dark page. 450 is Evening Soft Dark. */
+const DARK_CLARITY_TEXT = ['#C8C2B8', '#E6E0D6', '#EBE4D8', '#EFE9E0', '#F3EDE3'] as const
 
 /** Bright → soft paper. Used when the current text is dark. */
 const LIGHT_BACKGROUNDS = ['#FFFFFF', '#FAF8F4', '#F7F3EA', '#F4EBDD'] as const
@@ -41,8 +53,18 @@ function snap(value: number, range: ComfortControlRange): number {
   return range.min + steps * range.step
 }
 
+function lightText(profile: ReadingProfile): boolean {
+  return relativeLuminance(profile.colors.text) >= 0.5
+}
+
 function backgroundsFor(profile: ReadingProfile): readonly string[] {
-  return relativeLuminance(profile.colors.text) >= 0.5 ? DARK_BACKGROUNDS : LIGHT_BACKGROUNDS
+  return lightText(profile) ? DARK_BACKGROUNDS : LIGHT_BACKGROUNDS
+}
+
+function clarityText(profile: ReadingProfile, weight: number): string {
+  const index = CLARITY_WEIGHTS.indexOf(weight as typeof CLARITY_WEIGHTS[number])
+  const ramp = lightText(profile) ? DARK_CLARITY_TEXT : LIGHT_CLARITY_TEXT
+  return ramp[index] ?? ramp[0]
 }
 
 function nearestBackground(profile: ReadingProfile): number {
@@ -74,7 +96,26 @@ export function readComfortControl(control: ComfortControlName, profile: Reading
       return snap(nearestBackground(profile), range)
     case 'line_width':
       return snap(ZH_LONG - profile.layout.maxCharsPerLineChinese, range)
+    case 'text_clarity':
+      return snap(profile.typography.fontWeight, range)
+    case 'audio_assist':
+      return profile.audio.enabled ? 1 : 0
+    case 'eye_rest':
+      return profile.audio.eyeRestMode ? 1 : 0
   }
+}
+
+function steppedValue(
+  control: ComfortControlName,
+  value: number | boolean,
+  profile: ReadingProfile,
+): number {
+  if (control === 'audio_assist' || control === 'eye_rest') {
+    if (typeof value === 'boolean') return value ? 1 : 0
+    return snap(value, COMFORT_CONTROL_RANGES[control])
+  }
+  if (typeof value !== 'number') return readComfortControl(control, profile)
+  return snap(value, COMFORT_CONTROL_RANGES[control])
 }
 
 function lineSpacingPatch(value: number): ProfilePatch['patch'] {
@@ -109,6 +150,23 @@ function explain(control: ComfortControlName, before: number, after: number): st
       return up ? '已调整：背景更柔和。' : '已调整：背景更亮。'
     case 'line_width':
       return up ? '已调整：每行更短。' : '已调整：每行更长。'
+    case 'text_clarity':
+      return up ? '已调整：文字更清楚。' : '已调整：文字更轻。'
+    case 'audio_assist':
+      return up ? '已调整：可以朗读当前段落。' : '已调整：不再朗读当前段落。'
+    case 'eye_rest':
+      return up ? '已调整：眼睛累时会提醒休息。' : '已调整：不再提醒休息。'
+  }
+}
+
+function eyeRestPatch(value: number, profile: ReadingProfile): ProfilePatch['patch'] {
+  if (value !== 1) return { audio: { eyeRestMode: false } }
+  const minutes = profile.behavior.breakReminderMinutes
+  const clamped = Math.min(15, Math.max(10, minutes))
+  if (clamped === minutes) return { audio: { eyeRestMode: true } }
+  return {
+    audio: { eyeRestMode: true },
+    behavior: { breakReminderMinutes: clamped },
   }
 }
 
@@ -117,9 +175,7 @@ export function buildPatchFromComfortControl(
   value: number | boolean,
   currentProfile: ReadingProfile,
 ): ProfilePatch {
-  const numeric = typeof value === 'number'
-    ? snap(value, COMFORT_CONTROL_RANGES[control])
-    : readComfortControl(control, currentProfile)
+  const numeric = steppedValue(control, value, currentProfile)
   const before = readComfortControl(control, currentProfile)
   let patch: ProfilePatch['patch']
   switch (control) {
@@ -136,6 +192,18 @@ export function buildPatchFromComfortControl(
     }
     case 'line_width':
       patch = lineWidthPatch(numeric)
+      break
+    case 'text_clarity':
+      patch = {
+        typography: { fontWeight: numeric },
+        colors: { text: clarityText(currentProfile, numeric) },
+      }
+      break
+    case 'audio_assist':
+      patch = { audio: { enabled: numeric === 1, autoHighlight: numeric === 1 } }
+      break
+    case 'eye_rest':
+      patch = eyeRestPatch(numeric, currentProfile)
       break
   }
   return {

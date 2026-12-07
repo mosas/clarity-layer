@@ -211,4 +211,71 @@ describe('profile persistence', () => {
     useProfileStore.getState().previewComfort('text_size', 24)
     expect(useDocumentStore.getState().currentBlockId).toBe(blockId)
   })
+
+  it('saves clarity, listening, and eye rest, then reset and undo return to the preset', async () => {
+    const day = PRESET_PROFILES['day-comfort']!
+    await act(async () => {
+      useProfileStore.getState().setProfile(day)
+      await waitForProfileWrites()
+    })
+    const view = render()
+    act(() => {
+      buttonNamed(view, '舒适调节').click()
+    })
+
+    const clarity = view.querySelector('input[aria-labelledby="clarity-tuner-text_clarity"]') as HTMLInputElement
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      setter?.call(clarity, '600')
+      clarity.dispatchEvent(new Event('input', { bubbles: true }))
+      clarity.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    act(() => {
+      buttonNamed(view, '需要时可以朗读当前段落，已关闭').click()
+    })
+    act(() => {
+      buttonNamed(view, '眼睛累时提醒我休息一下，已关闭').click()
+    })
+
+    expect(useProfileStore.getState().profile.typography.fontWeight).toBe(600)
+    expect(useProfileStore.getState().profile.colors.text).toBe('#1F2328')
+    expect(useProfileStore.getState().profile.audio.enabled).toBe(true)
+    expect(useProfileStore.getState().profile.audio.autoHighlight).toBe(true)
+    expect(useProfileStore.getState().profile.audio.eyeRestMode).toBe(true)
+    expect(useProfileStore.getState().profile.behavior.breakReminderMinutes).toBe(15)
+
+    await act(async () => {
+      buttonNamed(view, '保存为我的阅读方式').click()
+      await waitForProfileWrites()
+    })
+
+    await act(async () => {
+      useProfileStore.setState({ profile: day })
+      const restored = await useProfileStore.getState().rehydrateReadingProfile()
+      expect(restored?.typography.fontWeight).toBe(600)
+      expect(restored?.colors.text).toBe('#1F2328')
+      expect(restored?.audio.enabled).toBe(true)
+      expect(restored?.audio.autoHighlight).toBe(true)
+      expect(restored?.audio.eyeRestMode).toBe(true)
+      expect(restored?.behavior.breakReminderMinutes).toBe(15)
+    })
+
+    act(() => {
+      buttonNamed(view, '恢复默认').click()
+    })
+    expect(useProfileStore.getState().profile.id).toBe('day-comfort')
+    expect(useProfileStore.getState().profile.typography.fontWeight).toBe(450)
+    expect(useProfileStore.getState().profile.colors.text).toBe('#242424')
+    expect(useProfileStore.getState().profile.audio.enabled).toBe(false)
+    expect(useProfileStore.getState().profile.audio.eyeRestMode).toBe(false)
+
+    act(() => {
+      buttonNamed(view, '文字清晰度 增大').click()
+    })
+    act(() => {
+      buttonNamed(view, '撤回刚才的调整').click()
+    })
+    expect(useProfileStore.getState().profile.typography.fontWeight).toBe(450)
+    expect(useProfileStore.getState().profile.colors.text).toBe('#242424')
+  })
 })
